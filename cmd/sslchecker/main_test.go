@@ -49,6 +49,8 @@ func TestReadHosts(t *testing.T) {
 		{"#のコメント", "apple.com\n#コメント\ngoogle.com\nyahoo.com", []string{"apple.com", "google.com", "yahoo.com"}},
 		{"スペースのある#のコメント", "apple.com\n #old.com\ngoogle.com\nyahoo.com", []string{"apple.com", "google.com", "yahoo.com"}},
 		{"空のファイル", "", nil},
+		{"-だけを含む", "apple.com\n-\ngoogle.com\nyahoo.com", []string{"apple.com", "-", "google.com", "yahoo.com"}},
+		{"ハイフンを含むホスト", "apple.com\nlets-encrypt.com\ngoogle.com\nyahoo.com", []string{"apple.com", "lets-encrypt.com", "google.com", "yahoo.com"}},
 	}
 
 	for _, tt := range tests {

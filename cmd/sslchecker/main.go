@@ -12,6 +12,7 @@ import (
 	"math"
 	"net"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -48,6 +49,12 @@ func main() {
 
 	flag.Parse()
 	cfg.hosts = flag.Args()
+
+	if len(cfg.hosts) != 1 && slices.Contains(cfg.hosts, "-") {
+		fmt.Fprintln(os.Stderr, "-は他のホストと一緒に指定できません")
+		flag.Usage()
+		os.Exit(2)
+	}
 
 	if len(cfg.hosts) == 1 && cfg.hosts[0] == "-" {
 		hosts, err := readHosts(os.Stdin)
