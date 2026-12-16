@@ -27,6 +27,7 @@ type result struct {
 type config struct {
 	timeout     time.Duration
 	concurrency int
+	file        string
 	hosts       []string
 }
 
@@ -46,9 +47,16 @@ func main() {
 	var cfg config
 	flag.DurationVar(&cfg.timeout, "timeout", 5*time.Second, "接続タイムアウト")
 	flag.IntVar(&cfg.concurrency, "concurrency", 10, "同時接続数")
+	flag.StringVar(&cfg.file, "f", "", "hostsのみ記載された`file`")
 
 	flag.Parse()
 	cfg.hosts = flag.Args()
+
+	if cfg.file != "" && len(cfg.hosts) > 0 {
+		fmt.Fprintln(os.Stderr, "-fは引数のホストと一緒に指定できません")
+		flag.Usage()
+		os.Exit(2)
+	}
 
 	if len(cfg.hosts) != 1 && slices.Contains(cfg.hosts, "-") {
 		fmt.Fprintln(os.Stderr, "-は他のホストと一緒に指定できません")
@@ -58,6 +66,15 @@ func main() {
 
 	if len(cfg.hosts) == 1 && cfg.hosts[0] == "-" {
 		hosts, err := readHosts(os.Stdin)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		cfg.hosts = hosts
+	}
+
+	if cfg.file != "" {
+		hosts, err := readHostsFile(cfg.file)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
@@ -177,4 +194,18 @@ func readHosts(r io.Reader) ([]string, error) {
 	}
 
 	return hosts, nil
+}
+
+func readHostsFile(name string) ([]string, error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		// 読み取りの為(*os.File).Close()のerrは
+		// 無視する
+		_ = f.Close()
+	}()
+
+	return readHosts(f)
 }
