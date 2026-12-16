@@ -1,0 +1,6 @@
+# 本番
+example.com
+
+  google.com  
+	# インデントされたコメント
+github.com
